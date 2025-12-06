@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Jurídico - Gestão de Clientes e Processos</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-teal-500-rgb: 33, 128, 141;
+            
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+            
+            --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --font-size-base: 14px;
+            --font-size-sm: 12px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+        }
+        
+        body {
+            padding: var(--space-16);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: var(--space-32);
+            text-align: center;
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: var(--space-20);
+        }
+        
+        h1 {
+            margin: 0 0 var(--space-8) 0;
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+        }
+        
+        h2 {
+            margin: var(--space-24) 0 var(--space-16) 0;
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: var(--space-8);
+            margin-bottom: var(--space-24);
+            border-bottom: 1px solid var(--color-border);
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: var(--space-12) var(--space-16);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all var(--duration-normal) var(--ease-standard);
+        }
+        
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+        
+        .tab-btn:hover {
+            color: var(--color-text);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-16);
+        }
+        
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: var(--space-8);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+            color: var(--color-text);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-base);
+            color: var(--color-text);
+            background-color: var(--color-surface);
+            transition: border-color var(--duration-normal) var(--ease-standard);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn {
+            padding: var(--space-8) var(--space-16);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+        }
+        
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+        
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+        
+        .btn-secondary {
+            background: rgba(94, 82, 64, 0.12);
+            color: var(--color-text);
+            margin-left: var(--space-8);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(94, 82, 64, 0.2);
+        }
+        
+        .btn-danger {
+            background: var(--color-red-500);
+            color: white;
+            padding: var(--space-4) var(--space-12);
+            font-size: var(--font-size-sm);
+        }
+        
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: var(--space-8);
+            margin-top: var(--space-16);
+            flex-wrap: wrap;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: var(--space-20) 0;
+        }
+        
+        thead {
+            background-color: rgba(33, 128, 141, 0.1);
+            border-bottom: 2px solid var(--color-primary);
+        }
+        
+        th {
+            padding: var(--space-12);
+            text-align: left;
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+        }
+        
+        td {
+            padding: var(--space-12);
+            border-bottom: 1px solid var(--color-border);
+        }
+        
+        tbody tr:hover {
+            background-color: rgba(33, 128, 141, 0.05);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: var(--space-4) var(--space-12);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .badge-info {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-primary);
+        }
+        
+        .badge-warning {
+            background-color: rgba(168, 75, 47, 0.15);
+            color: var(--color-orange-500);
+        }
+        
+        .badge-danger {
+            background-color: rgba(192, 21, 47, 0.15);
+            color: var(--color-red-500);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-16);
+            margin: var(--space-24) 0;
+        }
+        
+        .stat-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-8);
+        }
+        
+        .stat-number {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+        }
+        
+        .alert {
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-16);
+        }
+        
+        .alert-info {
+            background-color: rgba(33, 128, 141, 0.1);
+            color: var(--color-primary);
+            border-left: 4px solid var(--color-primary);
+        }
+        
+        .alert-success {
+            background-color: rgba(33, 128, 141, 0.1);
+            color: var(--color-primary);
+            border-left: 4px solid var(--color-primary);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-16);
+        }
+        
+        .export-btn {
+            background: rgba(33, 128, 141, 0.15);
+            color: var(--color-primary);
+            padding: var(--space-8) var(--space-16);
+            border: 1px solid var(--color-primary);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-weight: var(--font-weight-medium);
+            transition: all var(--duration-normal) var(--ease-standard);
+        }
+        
+        .export-btn:hover {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: var(--font-size-sm);
+            }
+            
+            th, td {
+                padding: var(--space-8);
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-16); margin-bottom: var(--space-16);">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
+                    <span style="font-size: 48px;">⚖️</span>
+                </div>
+                <div>
+                    <h1 style="margin: 0; font-size: var(--font-size-3xl);">Alfieri Bonetti</h1>
+                    <p style="margin: 4px 0 0 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); color: var(--color-primary);">Advocacia</p>
+                </div>
+            </div>
+            <p style="margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-base); text-align: center;">Gestão Completa de Clientes e Processos por Área</p>
+        </header>
+        
+        <div style="display: flex; gap: var(--space-16); justify-content: center; margin: var(--space-24) 0; padding: var(--space-12); background: rgba(33, 128, 141, 0.08); border-radius: var(--radius-lg);">
+            <a id="linkNuvem" href="#" target="_blank" style="display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-20); background: var(--color-primary); color: var(--color-btn-primary-text); border-radius: var(--radius-base); text-decoration: none; font-weight: var(--font-weight-medium); transition: all var(--duration-normal) var(--ease-standard); cursor: pointer;" onclick="copiarLinkNuvem(event)">
+                <span>☁️</span>
+                <span>Copiar Link da Nuvem</span>
+            </a>
+            <div style="display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-20); background: rgba(33, 128, 141, 0.15); color: var(--color-primary); border-radius: var(--radius-base); font-weight: var(--font-weight-medium); font-size: var(--font-size-sm);" id="statusNuvem">
+                <span style="width: 8px; height: 8px; background: var(--color-primary); border-radius: 50%;"></span>
+                <span>Online</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="abrirAba('clientes')">📋 Clientes</button>
+            <button class="tab-btn" onclick="abrirAba('processos')">📁 Processos</button>
+            <button class="tab-btn" onclick="abrirAba('relatorio')">📊 Relatório</button>
+            <button class="tab-btn" onclick="abrirAba('exportar')">💾 Exportar</button>
+        </div>
+        
+        <!-- ABA: CLIENTES -->
+        <div id="clientes" class="tab-content active">
+            <h2>Cadastro de Clientes</h2>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="nomeCliente">Nome Completo *</label>
+                    <input type="text" id="nomeCliente" placeholder="Ex: João da Silva">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cpfCnpj">CPF/CNPJ *</label>
+                    <input type="text" id="cpfCnpj" placeholder="Ex: 123.456.789-00">
+                </div>
+                <div class="form-group">
+                    <label for="telefoneCl">Telefone</label>
+                    <input type="tel" id="telefoneCl" placeholder="Ex: (11) 99999-9999">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="emailCl">E-mail</label>
+                    <input type="email" id="emailCl" placeholder="Ex: cliente@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="enderecoCl">Endereço</label>
+                    <input type="text" id="enderecoCl" placeholder="Ex: Rua A, nº 123">
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="areasAtuacao">Áreas de Atuação do Cliente *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Criminal"> Criminal</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Civil"> Civil</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Família"> Família</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Trabalhista"> Trabalhista</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Tributário"> Tributário</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Empresarial"> Empresarial</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Administrativo"> Administrativo</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="areaCheckbox" value="Consumidor"> Consumidor</label>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-16); font-size: var(--font-size-lg); color: var(--color-primary);">Honorários Advocatícios</h3>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label>Tipo de Honorário *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="tipoHonorario" value="a_vista" onchange="atualizarVisibilidadeHonorarios()"> À Vista</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="tipoHonorario" value="entrada_parcelas" onchange="atualizarVisibilidadeHonorarios()"> Entrada + Parcelas</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="honorariosAvista" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="valorHonorarioAvista">Valor Honorários (À Vista) R$ *</label>
+                        <input type="number" id="valorHonorarioAvista" placeholder="0,00" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="dataVencimentoAvista">Data de Vencimento *</label>
+                        <input type="date" id="dataVencimentoAvista">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="honorariosEntradaParcelas" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="valorEntrada">Valor Entrada R$ *</label>
+                        <input type="number" id="valorEntrada" placeholder="0,00" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="dataVencimentoEntrada">Data de Vencimento da Entrada *</label>
+                        <input type="date" id="dataVencimentoEntrada">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="numeroParcelas">Número de Parcelas *</label>
+                        <input type="number" id="numeroParcelas" placeholder="0" min="1" onchange="gerarParcelas()">
+                    </div>
+                    <div class="form-group">
+                        <label for="valorParcela">Valor de Cada Parcela R$ *</label>
+                        <input type="number" id="valorParcela" placeholder="0,00" step="0.01" onchange="gerarParcelas()">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dataPrimeiraParcela">Data da Primeira Parcela *</label>
+                        <input type="date" id="dataPrimeiraParcela" onchange="gerarParcelas()">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequenciaParcelas">Frequência das Parcelas *</label>
+                        <select id="frequenciaParcelas" onchange="gerarParcelas()">
+                            <option value="">Selecione</option>
+                            <option value="mensal">Mensal</option>
+                            <option value="bimensal">Bimensal</option>
+                            <option value="trimestral">Trimestral</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tabelaParcelas" style="margin: var(--space-16) 0;"></div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="formaPagamento">Forma de Pagamento *</label>
+                    <select id="formaPagamento">
+                        <option value="">Selecione</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Transferência Bancária">Transferência Bancária</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="Cartão de Débito">Cartão de Débito</option>
+                        <option value="PIX">PIX</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label>Escopo dos Honorários *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="escopoHonorarios" value="todos_atos"> Honorários para Todos os Atos</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="escopoHonorarios" value="primeira_instancia"> Honorários Só para 1ª Instância</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label>Serviços Adicionais *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="servicoAdicionalCheckbox" value="audiencia_avulsa"> Audiência Avulsa R$ <input type="number" class="servicoAdicionalValor" placeholder="0,00" step="0.01" style="width: 100px; margin-left: var(--space-4);"></label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="servicoAdicionalCheckbox" value="diligencia"> Diligência R$ <input type="number" class="servicoAdicionalValor" placeholder="0,00" step="0.01" style="width: 100px; margin-left: var(--space-4);"></label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="adicionarCliente()">✓ Adicionar Cliente</button>
+                <button class="btn btn-secondary" onclick="limparFormCliente()">⟳ Limpar</button>
+            </div>
+            
+            <div id="alertaCliente"></div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF/CNPJ</th>
+                        <th>Áreas de Atuação</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaClientes">
+                    <tr class="empty-state">
+                        <td colspan="5">Nenhum cliente cadastrado</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ABA: PROCESSOS -->
+        <div id="processos" class="tab-content">
+            <h2>Cadastro de Processos</h2>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="numeroProcesso">Número do Processo *</label>
+                    <input type="text" id="numeroProcesso" placeholder="Ex: 0000000-00.0000.0.00.0000">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="clienteProcesso">Cliente *</label>
+                    <select id="clienteProcesso" onchange="preencherAreaProcesso()">
+                        <option value="">Selecione um cliente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="areaProcesso">Área Jurídica * <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">(das áreas do cliente)</span></label>
+                    <select id="areaProcesso">
+                        <option value="">Selecione uma área</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="forum">Fórum *</label>
+                    <input type="text" id="forum" placeholder="Ex: Tribunal de Justiça do Estado de SP">
+                </div>
+                <div class="form-group">
+                    <label for="vara">Vara/Câmara/Turma *</label>
+                    <select id="vara">
+                        <option value="">Selecione uma Vara/Câmara/Turma</option>
+                        <optgroup label="Vara Cível">
+                            <option value="1ª Vara Cível">1ª Vara Cível</option>
+                            <option value="2ª Vara Cível">2ª Vara Cível</option>
+                            <option value="3ª Vara Cível">3ª Vara Cível</option>
+                            <option value="4ª Vara Cível">4ª Vara Cível</option>
+                            <option value="5ª Vara Cível">5ª Vara Cível</option>
+                            <option value="6ª Vara Cível">6ª Vara Cível</option>
+                            <option value="7ª Vara Cível">7ª Vara Cível</option>
+                            <option value="8ª Vara Cível">8ª Vara Cível</option>
+                            <option value="9ª Vara Cível">9ª Vara Cível</option>
+                            <option value="10ª Vara Cível">10ª Vara Cível</option>
+                            <option value="11ª Vara Cível">11ª Vara Cível</option>
+                            <option value="12ª Vara Cível">12ª Vara Cível</option>
+                            <option value="13ª Vara Cível">13ª Vara Cível</option>
+                            <option value="14ª Vara Cível">14ª Vara Cível</option>
+                            <option value="15ª Vara Cível">15ª Vara Cível</option>
+                            <option value="16ª Vara Cível">16ª Vara Cível</option>
+                            <option value="17ª Vara Cível">17ª Vara Cível</option>
+                            <option value="18ª Vara Cível">18ª Vara Cível</option>
+                            <option value="19ª Vara Cível">19ª Vara Cível</option>
+                            <option value="20ª Vara Cível">20ª Vara Cível</option>
+                            <option value="21ª Vara Cível">21ª Vara Cível</option>
+                            <option value="22ª Vara Cível">22ª Vara Cível</option>
+                            <option value="23ª Vara Cível">23ª Vara Cível</option>
+                            <option value="24ª Vara Cível">24ª Vara Cível</option>
+                            <option value="25ª Vara Cível">25ª Vara Cível</option>
+                            <option value="26ª Vara Cível">26ª Vara Cível</option>
+                            <option value="27ª Vara Cível">27ª Vara Cível</option>
+                            <option value="28ª Vara Cível">28ª Vara Cível</option>
+                            <option value="29ª Vara Cível">29ª Vara Cível</option>
+                            <option value="30ª Vara Cível">30ª Vara Cível</option>
+                            <option value="31ª Vara Cível">31ª Vara Cível</option>
+                            <option value="32ª Vara Cível">32ª Vara Cível</option>
+                            <option value="33ª Vara Cível">33ª Vara Cível</option>
+                            <option value="34ª Vara Cível">34ª Vara Cível</option>
+                            <option value="35ª Vara Cível">35ª Vara Cível</option>
+                            <option value="36ª Vara Cível">36ª Vara Cível</option>
+                            <option value="37ª Vara Cível">37ª Vara Cível</option>
+                            <option value="38ª Vara Cível">38ª Vara Cível</option>
+                            <option value="39ª Vara Cível">39ª Vara Cível</option>
+                            <option value="40ª Vara Cível">40ª Vara Cível</option>
+                            <option value="41ª Vara Cível">41ª Vara Cível</option>
+                            <option value="42ª Vara Cível">42ª Vara Cível</option>
+                            <option value="43ª Vara Cível">43ª Vara Cível</option>
+                            <option value="44ª Vara Cível">44ª Vara Cível</option>
+                            <option value="45ª Vara Cível">45ª Vara Cível</option>
+                            <option value="46ª Vara Cível">46ª Vara Cível</option>
+                            <option value="47ª Vara Cível">47ª Vara Cível</option>
+                            <option value="48ª Vara Cível">48ª Vara Cível</option>
+                            <option value="49ª Vara Cível">49ª Vara Cível</option>
+                            <option value="50ª Vara Cível">50ª Vara Cível</option>
+                            <option value="51ª Vara Cível">51ª Vara Cível</option>
+                            <option value="52ª Vara Cível">52ª Vara Cível</option>
+                            <option value="53ª Vara Cível">53ª Vara Cível</option>
+                            <option value="54ª Vara Cível">54ª Vara Cível</option>
+                            <option value="55ª Vara Cível">55ª Vara Cível</option>
+                            <option value="56ª Vara Cível">56ª Vara Cível</option>
+                            <option value="57ª Vara Cível">57ª Vara Cível</option>
+                            <option value="58ª Vara Cível">58ª Vara Cível</option>
+                            <option value="59ª Vara Cível">59ª Vara Cível</option>
+                            <option value="60ª Vara Cível">60ª Vara Cível</option>
+                        </optgroup>
+                        <optgroup label="Vara Criminal">
+                            <option value="1ª Vara Criminal">1ª Vara Criminal</option>
+                            <option value="2ª Vara Criminal">2ª Vara Criminal</option>
+                            <option value="3ª Vara Criminal">3ª Vara Criminal</option>
+                            <option value="4ª Vara Criminal">4ª Vara Criminal</option>
+                            <option value="5ª Vara Criminal">5ª Vara Criminal</option>
+                            <option value="6ª Vara Criminal">6ª Vara Criminal</option>
+                            <option value="7ª Vara Criminal">7ª Vara Criminal</option>
+                            <option value="8ª Vara Criminal">8ª Vara Criminal</option>
+                            <option value="9ª Vara Criminal">9ª Vara Criminal</option>
+                            <option value="10ª Vara Criminal">10ª Vara Criminal</option>
+                            <option value="11ª Vara Criminal">11ª Vara Criminal</option>
+                            <option value="12ª Vara Criminal">12ª Vara Criminal</option>
+                            <option value="13ª Vara Criminal">13ª Vara Criminal</option>
+                            <option value="14ª Vara Criminal">14ª Vara Criminal</option>
+                            <option value="15ª Vara Criminal">15ª Vara Criminal</option>
+                            <option value="16ª Vara Criminal">16ª Vara Criminal</option>
+                            <option value="17ª Vara Criminal">17ª Vara Criminal</option>
+                            <option value="18ª Vara Criminal">18ª Vara Criminal</option>
+                            <option value="19ª Vara Criminal">19ª Vara Criminal</option>
+                            <option value="20ª Vara Criminal">20ª Vara Criminal</option>
+                            <option value="21ª Vara Criminal">21ª Vara Criminal</option>
+                            <option value="22ª Vara Criminal">22ª Vara Criminal</option>
+                            <option value="23ª Vara Criminal">23ª Vara Criminal</option>
+                            <option value="24ª Vara Criminal">24ª Vara Criminal</option>
+                            <option value="25ª Vara Criminal">25ª Vara Criminal</option>
+                            <option value="26ª Vara Criminal">26ª Vara Criminal</option>
+                            <option value="27ª Vara Criminal">27ª Vara Criminal</option>
+                            <option value="28ª Vara Criminal">28ª Vara Criminal</option>
+                            <option value="29ª Vara Criminal">29ª Vara Criminal</option>
+                            <option value="30ª Vara Criminal">30ª Vara Criminal</option>
+                            <option value="31ª Vara Criminal">31ª Vara Criminal</option>
+                            <option value="32ª Vara Criminal">32ª Vara Criminal</option>
+                            <option value="33ª Vara Criminal">33ª Vara Criminal</option>
+                            <option value="34ª Vara Criminal">34ª Vara Criminal</option>
+                            <option value="35ª Vara Criminal">35ª Vara Criminal</option>
+                            <option value="36ª Vara Criminal">36ª Vara Criminal</option>
+                            <option value="37ª Vara Criminal">37ª Vara Criminal</option>
+                            <option value="38ª Vara Criminal">38ª Vara Criminal</option>
+                            <option value="39ª Vara Criminal">39ª Vara Criminal</option>
+                            <option value="40ª Vara Criminal">40ª Vara Criminal</option>
+                            <option value="41ª Vara Criminal">41ª Vara Criminal</option>
+                            <option value="42ª Vara Criminal">42ª Vara Criminal</option>
+                            <option value="43ª Vara Criminal">43ª Vara Criminal</option>
+                            <option value="44ª Vara Criminal">44ª Vara Criminal</option>
+                            <option value="45ª Vara Criminal">45ª Vara Criminal</option>
+                            <option value="46ª Vara Criminal">46ª Vara Criminal</option>
+                            <option value="47ª Vara Criminal">47ª Vara Criminal</option>
+                            <option value="48ª Vara Criminal">48ª Vara Criminal</option>
+                            <option value="49ª Vara Criminal">49ª Vara Criminal</option>
+                            <option value="50ª Vara Criminal">50ª Vara Criminal</option>
+                            <option value="51ª Vara Criminal">51ª Vara Criminal</option>
+                            <option value="52ª Vara Criminal">52ª Vara Criminal</option>
+                            <option value="53ª Vara Criminal">53ª Vara Criminal</option>
+                            <option value="54ª Vara Criminal">54ª Vara Criminal</option>
+                            <option value="55ª Vara Criminal">55ª Vara Criminal</option>
+                            <option value="56ª Vara Criminal">56ª Vara Criminal</option>
+                            <option value="57ª Vara Criminal">57ª Vara Criminal</option>
+                            <option value="58ª Vara Criminal">58ª Vara Criminal</option>
+                            <option value="59ª Vara Criminal">59ª Vara Criminal</option>
+                            <option value="60ª Vara Criminal">60ª Vara Criminal</option>
+                        </optgroup>
+                        <optgroup label="Vara Trabalhista">
+                            <option value="1ª Vara Trabalhista">1ª Vara Trabalhista</option>
+                            <option value="2ª Vara Trabalhista">2ª Vara Trabalhista</option>
+                            <option value="3ª Vara Trabalhista">3ª Vara Trabalhista</option>
+                            <option value="4ª Vara Trabalhista">4ª Vara Trabalhista</option>
+                            <option value="5ª Vara Trabalhista">5ª Vara Trabalhista</option>
+                            <option value="6ª Vara Trabalhista">6ª Vara Trabalhista</option>
+                            <option value="7ª Vara Trabalhista">7ª Vara Trabalhista</option>
+                            <option value="8ª Vara Trabalhista">8ª Vara Trabalhista</option>
+                            <option value="9ª Vara Trabalhista">9ª Vara Trabalhista</option>
+                            <option value="10ª Vara Trabalhista">10ª Vara Trabalhista</option>
+                            <option value="11ª Vara Trabalhista">11ª Vara Trabalhista</option>
+                            <option value="12ª Vara Trabalhista">12ª Vara Trabalhista</option>
+                            <option value="13ª Vara Trabalhista">13ª Vara Trabalhista</option>
+                            <option value="14ª Vara Trabalhista">14ª Vara Trabalhista</option>
+                            <option value="15ª Vara Trabalhista">15ª Vara Trabalhista</option>
+                            <option value="16ª Vara Trabalhista">16ª Vara Trabalhista</option>
+                            <option value="17ª Vara Trabalhista">17ª Vara Trabalhista</option>
+                            <option value="18ª Vara Trabalhista">18ª Vara Trabalhista</option>
+                            <option value="19ª Vara Trabalhista">19ª Vara Trabalhista</option>
+                            <option value="20ª Vara Trabalhista">20ª Vara Trabalhista</option>
+                            <option value="21ª Vara Trabalhista">21ª Vara Trabalhista</option>
+                            <option value="22ª Vara Trabalhista">22ª Vara Trabalhista</option>
+                            <option value="23ª Vara Trabalhista">23ª Vara Trabalhista</option>
+                            <option value="24ª Vara Trabalhista">24ª Vara Trabalhista</option>
+                            <option value="25ª Vara Trabalhista">25ª Vara Trabalhista</option>
+                            <option value="26ª Vara Trabalhista">26ª Vara Trabalhista</option>
+                            <option value="27ª Vara Trabalhista">27ª Vara Trabalhista</option>
+                            <option value="28ª Vara Trabalhista">28ª Vara Trabalhista</option>
+                            <option value="29ª Vara Trabalhista">29ª Vara Trabalhista</option>
+                            <option value="30ª Vara Trabalhista">30ª Vara Trabalhista</option>
+                            <option value="31ª Vara Trabalhista">31ª Vara Trabalhista</option>
+                            <option value="32ª Vara Trabalhista">32ª Vara Trabalhista</option>
+                            <option value="33ª Vara Trabalhista">33ª Vara Trabalhista</option>
+                            <option value="34ª Vara Trabalhista">34ª Vara Trabalhista</option>
+                            <option value="35ª Vara Trabalhista">35ª Vara Trabalhista</option>
+                            <option value="36ª Vara Trabalhista">36ª Vara Trabalhista</option>
+                            <option value="37ª Vara Trabalhista">37ª Vara Trabalhista</option>
+                            <option value="38ª Vara Trabalhista">38ª Vara Trabalhista</option>
+                            <option value="39ª Vara Trabalhista">39ª Vara Trabalhista</option>
+                            <option value="40ª Vara Trabalhista">40ª Vara Trabalhista</option>
+                            <option value="41ª Vara Trabalhista">41ª Vara Trabalhista</option>
+                            <option value="42ª Vara Trabalhista">42ª Vara Trabalhista</option>
+                            <option value="43ª Vara Trabalhista">43ª Vara Trabalhista</option>
+                            <option value="44ª Vara Trabalhista">44ª Vara Trabalhista</option>
+                            <option value="45ª Vara Trabalhista">45ª Vara Trabalhista</option>
+                            <option value="46ª Vara Trabalhista">46ª Vara Trabalhista</option>
+                            <option value="47ª Vara Trabalhista">47ª Vara Trabalhista</option>
+                            <option value="48ª Vara Trabalhista">48ª Vara Trabalhista</option>
+                            <option value="49ª Vara Trabalhista">49ª Vara Trabalhista</option>
+                            <option value="50ª Vara Trabalhista">50ª Vara Trabalhista</option>
+                            <option value="51ª Vara Trabalhista">51ª Vara Trabalhista</option>
+                            <option value="52ª Vara Trabalhista">52ª Vara Trabalhista</option>
+                            <option value="53ª Vara Trabalhista">53ª Vara Trabalhista</option>
+                            <option value="54ª Vara Trabalhista">54ª Vara Trabalhista</option>
+                            <option value="55ª Vara Trabalhista">55ª Vara Trabalhista</option>
+                            <option value="56ª Vara Trabalhista">56ª Vara Trabalhista</option>
+                            <option value="57ª Vara Trabalhista">57ª Vara Trabalhista</option>
+                            <option value="58ª Vara Trabalhista">58ª Vara Trabalhista</option>
+                            <option value="59ª Vara Trabalhista">59ª Vara Trabalhista</option>
+                            <option value="60ª Vara Trabalhista">60ª Vara Trabalhista</option>
+                            <option value="61ª Vara Trabalhista">61ª Vara Trabalhista</option>
+                            <option value="62ª Vara Trabalhista">62ª Vara Trabalhista</option>
+                            <option value="63ª Vara Trabalhista">63ª Vara Trabalhista</option>
+                            <option value="64ª Vara Trabalhista">64ª Vara Trabalhista</option>
+                            <option value="65ª Vara Trabalhista">65ª Vara Trabalhista</option>
+                            <option value="66ª Vara Trabalhista">66ª Vara Trabalhista</option>
+                            <option value="67ª Vara Trabalhista">67ª Vara Trabalhista</option>
+                            <option value="68ª Vara Trabalhista">68ª Vara Trabalhista</option>
+                            <option value="69ª Vara Trabalhista">69ª Vara Trabalhista</option>
+                            <option value="70ª Vara Trabalhista">70ª Vara Trabalhista</option>
+                            <option value="71ª Vara Trabalhista">71ª Vara Trabalhista</option>
+                            <option value="72ª Vara Trabalhista">72ª Vara Trabalhista</option>
+                            <option value="73ª Vara Trabalhista">73ª Vara Trabalhista</option>
+                            <option value="74ª Vara Trabalhista">74ª Vara Trabalhista</option>
+                            <option value="75ª Vara Trabalhista">75ª Vara Trabalhista</option>
+                            <option value="76ª Vara Trabalhista">76ª Vara Trabalhista</option>
+                            <option value="77ª Vara Trabalhista">77ª Vara Trabalhista</option>
+                            <option value="78ª Vara Trabalhista">78ª Vara Trabalhista</option>
+                            <option value="79ª Vara Trabalhista">79ª Vara Trabalhista</option>
+                            <option value="80ª Vara Trabalhista">80ª Vara Trabalhista</option>
+                            <option value="81ª Vara Trabalhista">81ª Vara Trabalhista</option>
+                            <option value="82ª Vara Trabalhista">82ª Vara Trabalhista</option>
+                            <option value="83ª Vara Trabalhista">83ª Vara Trabalhista</option>
+                            <option value="84ª Vara Trabalhista">84ª Vara Trabalhista</option>
+                            <option value="85ª Vara Trabalhista">85ª Vara Trabalhista</option>
+                            <option value="86ª Vara Trabalhista">86ª Vara Trabalhista</option>
+                            <option value="87ª Vara Trabalhista">87ª Vara Trabalhista</option>
+                            <option value="88ª Vara Trabalhista">88ª Vara Trabalhista</option>
+                            <option value="89ª Vara Trabalhista">89ª Vara Trabalhista</option>
+                            <option value="90ª Vara Trabalhista">90ª Vara Trabalhista</option>
+                        </optgroup>
+                        <optgroup label="Vara de Família e Sucessões">
+                            <option value="1ª Vara de Família e Sucessões">1ª Vara de Família e Sucessões</option>
+                            <option value="2ª Vara de Família e Sucessões">2ª Vara de Família e Sucessões</option>
+                            <option value="3ª Vara de Família e Sucessões">3ª Vara de Família e Sucessões</option>
+                            <option value="4ª Vara de Família e Sucessões">4ª Vara de Família e Sucessões</option>
+                            <option value="5ª Vara de Família e Sucessões">5ª Vara de Família e Sucessões</option>
+                            <option value="6ª Vara de Família e Sucessões">6ª Vara de Família e Sucessões</option>
+                            <option value="7ª Vara de Família e Sucessões">7ª Vara de Família e Sucessões</option>
+                            <option value="8ª Vara de Família e Sucessões">8ª Vara de Família e Sucessões</option>
+                            <option value="9ª Vara de Família e Sucessões">9ª Vara de Família e Sucessões</option>
+                            <option value="10ª Vara de Família e Sucessões">10ª Vara de Família e Sucessões</option>
+                            <option value="11ª Vara de Família e Sucessões">11ª Vara de Família e Sucessões</option>
+                            <option value="12ª Vara de Família e Sucessões">12ª Vara de Família e Sucessões</option>
+                            <option value="13ª Vara de Família e Sucessões">13ª Vara de Família e Sucessões</option>
+                            <option value="14ª Vara de Família e Sucessões">14ª Vara de Família e Sucessões</option>
+                            <option value="15ª Vara de Família e Sucessões">15ª Vara de Família e Sucessões</option>
+                            <option value="16ª Vara de Família e Sucessões">16ª Vara de Família e Sucessões</option>
+                            <option value="17ª Vara de Família e Sucessões">17ª Vara de Família e Sucessões</option>
+                            <option value="18ª Vara de Família e Sucessões">18ª Vara de Família e Sucessões</option>
+                            <option value="19ª Vara de Família e Sucessões">19ª Vara de Família e Sucessões</option>
+                            <option value="20ª Vara de Família e Sucessões">20ª Vara de Família e Sucessões</option>
+                            <option value="21ª Vara de Família e Sucessões">21ª Vara de Família e Sucessões</option>
+                            <option value="22ª Vara de Família e Sucessões">22ª Vara de Família e Sucessões</option>
+                            <option value="23ª Vara de Família e Sucessões">23ª Vara de Família e Sucessões</option>
+                            <option value="24ª Vara de Família e Sucessões">24ª Vara de Família e Sucessões</option>
+                            <option value="25ª Vara de Família e Sucessões">25ª Vara de Família e Sucessões</option>
+                            <option value="26ª Vara de Família e Sucessões">26ª Vara de Família e Sucessões</option>
+                            <option value="27ª Vara de Família e Sucessões">27ª Vara de Família e Sucessões</option>
+                            <option value="28ª Vara de Família e Sucessões">28ª Vara de Família e Sucessões</option>
+                            <option value="29ª Vara de Família e Sucessões">29ª Vara de Família e Sucessões</option>
+                            <option value="30ª Vara de Família e Sucessões">30ª Vara de Família e Sucessões</option>
+                            <option value="31ª Vara de Família e Sucessões">31ª Vara de Família e Sucessões</option>
+                            <option value="32ª Vara de Família e Sucessões">32ª Vara de Família e Sucessões</option>
+                            <option value="33ª Vara de Família e Sucessões">33ª Vara de Família e Sucessões</option>
+                            <option value="34ª Vara de Família e Sucessões">34ª Vara de Família e Sucessões</option>
+                            <option value="35ª Vara de Família e Sucessões">35ª Vara de Família e Sucessões</option>
+                            <option value="36ª Vara de Família e Sucessões">36ª Vara de Família e Sucessões</option>
+                            <option value="37ª Vara de Família e Sucessões">37ª Vara de Família e Sucessões</option>
+                            <option value="38ª Vara de Família e Sucessões">38ª Vara de Família e Sucessões</option>
+                            <option value="39ª Vara de Família e Sucessões">39ª Vara de Família e Sucessões</option>
+                            <option value="40ª Vara de Família e Sucessões">40ª Vara de Família e Sucessões</option>
+                            <option value="41ª Vara de Família e Sucessões">41ª Vara de Família e Sucessões</option>
+                            <option value="42ª Vara de Família e Sucessões">42ª Vara de Família e Sucessões</option>
+                            <option value="43ª Vara de Família e Sucessões">43ª Vara de Família e Sucessões</option>
+                            <option value="44ª Vara de Família e Sucessões">44ª Vara de Família e Sucessões</option>
+                            <option value="45ª Vara de Família e Sucessões">45ª Vara de Família e Sucessões</option>
+                            <option value="46ª Vara de Família e Sucessões">46ª Vara de Família e Sucessões</option>
+                            <option value="47ª Vara de Família e Sucessões">47ª Vara de Família e Sucessões</option>
+                            <option value="48ª Vara de Família e Sucessões">48ª Vara de Família e Sucessões</option>
+                            <option value="49ª Vara de Família e Sucessões">49ª Vara de Família e Sucessões</option>
+                            <option value="50ª Vara de Família e Sucessões">50ª Vara de Família e Sucessões</option>
+                            <option value="51ª Vara de Família e Sucessões">51ª Vara de Família e Sucessões</option>
+                            <option value="52ª Vara de Família e Sucessões">52ª Vara de Família e Sucessões</option>
+                            <option value="53ª Vara de Família e Sucessões">53ª Vara de Família e Sucessões</option>
+                            <option value="54ª Vara de Família e Sucessões">54ª Vara de Família e Sucessões</option>
+                            <option value="55ª Vara de Família e Sucessões">55ª Vara de Família e Sucessões</option>
+                            <option value="56ª Vara de Família e Sucessões">56ª Vara de Família e Sucessões</option>
+                            <option value="57ª Vara de Família e Sucessões">57ª Vara de Família e Sucessões</option>
+                            <option value="58ª Vara de Família e Sucessões">58ª Vara de Família e Sucessões</option>
+                            <option value="59ª Vara de Família e Sucessões">59ª Vara de Família e Sucessões</option>
+                            <option value="60ª Vara de Família e Sucessões">60ª Vara de Família e Sucessões</option>
+                        </optgroup>
+                        <optgroup label="Vara da Fazenda Pública Estadual">
+                            <option value="1ª Vara da Fazenda Pública Estadual">1ª Vara da Fazenda Pública Estadual</option>
+                            <option value="2ª Vara da Fazenda Pública Estadual">2ª Vara da Fazenda Pública Estadual</option>
+                            <option value="3ª Vara da Fazenda Pública Estadual">3ª Vara da Fazenda Pública Estadual</option>
+                            <option value="4ª Vara da Fazenda Pública Estadual">4ª Vara da Fazenda Pública Estadual</option>
+                            <option value="5ª Vara da Fazenda Pública Estadual">5ª Vara da Fazenda Pública Estadual</option>
+                            <option value="6ª Vara da Fazenda Pública Estadual">6ª Vara da Fazenda Pública Estadual</option>
+                            <option value="7ª Vara da Fazenda Pública Estadual">7ª Vara da Fazenda Pública Estadual</option>
+                            <option value="8ª Vara da Fazenda Pública Estadual">8ª Vara da Fazenda Pública Estadual</option>
+                            <option value="9ª Vara da Fazenda Pública Estadual">9ª Vara da Fazenda Pública Estadual</option>
+                            <option value="10ª Vara da Fazenda Pública Estadual">10ª Vara da Fazenda Pública Estadual</option>
+                            <option value="11ª Vara da Fazenda Pública Estadual">11ª Vara da Fazenda Pública Estadual</option>
+                            <option value="12ª Vara da Fazenda Pública Estadual">12ª Vara da Fazenda Pública Estadual</option>
+                            <option value="13ª Vara da Fazenda Pública Estadual">13ª Vara da Fazenda Pública Estadual</option>
+                            <option value="14ª Vara da Fazenda Pública Estadual">14ª Vara da Fazenda Pública Estadual</option>
+                            <option value="15ª Vara da Fazenda Pública Estadual">15ª Vara da Fazenda Pública Estadual</option>
+                            <option value="16ª Vara da Fazenda Pública Estadual">16ª Vara da Fazenda Pública Estadual</option>
+                            <option value="17ª Vara da Fazenda Pública Estadual">17ª Vara da Fazenda Pública Estadual</option>
+                            <option value="18ª Vara da Fazenda Pública Estadual">18ª Vara da Fazenda Pública Estadual</option>
+                            <option value="19ª Vara da Fazenda Pública Estadual">19ª Vara da Fazenda Pública Estadual</option>
+                            <option value="20ª Vara da Fazenda Pública Estadual">20ª Vara da Fazenda Pública Estadual</option>
+                            <option value="21ª Vara da Fazenda Pública Estadual">21ª Vara da Fazenda Pública Estadual</option>
+                            <option value="22ª Vara da Fazenda Pública Estadual">22ª Vara da Fazenda Pública Estadual</option>
+                            <option value="23ª Vara da Fazenda Pública Estadual">23ª Vara da Fazenda Pública Estadual</option>
+                            <option value="24ª Vara da Fazenda Pública Estadual">24ª Vara da Fazenda Pública Estadual</option>
+                            <option value="25ª Vara da Fazenda Pública Estadual">25ª Vara da Fazenda Pública Estadual</option>
+                            <option value="26ª Vara da Fazenda Pública Estadual">26ª Vara da Fazenda Pública Estadual</option>
+                            <option value="27ª Vara da Fazenda Pública Estadual">27ª Vara da Fazenda Pública Estadual</option>
+                            <option value="28ª Vara da Fazenda Pública Estadual">28ª Vara da Fazenda Pública Estadual</option>
+                            <option value="29ª Vara da Fazenda Pública Estadual">29ª Vara da Fazenda Pública Estadual</option>
+                            <option value="30ª Vara da Fazenda Pública Estadual">30ª Vara da Fazenda Pública Estadual</option>
+                            <option value="31ª Vara da Fazenda Pública Estadual">31ª Vara da Fazenda Pública Estadual</option>
+                            <option value="32ª Vara da Fazenda Pública Estadual">32ª Vara da Fazenda Pública Estadual</option>
+                            <option value="33ª Vara da Fazenda Pública Estadual">33ª Vara da Fazenda Pública Estadual</option>
+                            <option value="34ª Vara da Fazenda Pública Estadual">34ª Vara da Fazenda Pública Estadual</option>
+                            <option value="35ª Vara da Fazenda Pública Estadual">35ª Vara da Fazenda Pública Estadual</option>
+                            <option value="36ª Vara da Fazenda Pública Estadual">36ª Vara da Fazenda Pública Estadual</option>
+                            <option value="37ª Vara da Fazenda Pública Estadual">37ª Vara da Fazenda Pública Estadual</option>
+                            <option value="38ª Vara da Fazenda Pública Estadual">38ª Vara da Fazenda Pública Estadual</option>
+                            <option value="39ª Vara da Fazenda Pública Estadual">39ª Vara da Fazenda Pública Estadual</option>
+                            <option value="40ª Vara da Fazenda Pública Estadual">40ª Vara da Fazenda Pública Estadual</option>
+                            <option value="41ª Vara da Fazenda Pública Estadual">41ª Vara da Fazenda Pública Estadual</option>
+                            <option value="42ª Vara da Fazenda Pública Estadual">42ª Vara da Fazenda Pública Estadual</option>
+                            <option value="43ª Vara da Fazenda Pública Estadual">43ª Vara da Fazenda Pública Estadual</option>
+                            <option value="44ª Vara da Fazenda Pública Estadual">44ª Vara da Fazenda Pública Estadual</option>
+                            <option value="45ª Vara da Fazenda Pública Estadual">45ª Vara da Fazenda Pública Estadual</option>
+                            <option value="46ª Vara da Fazenda Pública Estadual">46ª Vara da Fazenda Pública Estadual</option>
+                            <option value="47ª Vara da Fazenda Pública Estadual">47ª Vara da Fazenda Pública Estadual</option>
+                            <option value="48ª Vara da Fazenda Pública Estadual">48ª Vara da Fazenda Pública Estadual</option>
+                            <option value="49ª Vara da Fazenda Pública Estadual">49ª Vara da Fazenda Pública Estadual</option>
+                            <option value="50ª Vara da Fazenda Pública Estadual">50ª Vara da Fazenda Pública Estadual</option>
+                            <option value="51ª Vara da Fazenda Pública Estadual">51ª Vara da Fazenda Pública Estadual</option>
+                            <option value="52ª Vara da Fazenda Pública Estadual">52ª Vara da Fazenda Pública Estadual</option>
+                            <option value="53ª Vara da Fazenda Pública Estadual">53ª Vara da Fazenda Pública Estadual</option>
+                            <option value="54ª Vara da Fazenda Pública Estadual">54ª Vara da Fazenda Pública Estadual</option>
+                            <option value="55ª Vara da Fazenda Pública Estadual">55ª Vara da Fazenda Pública Estadual</option>
+                            <option value="56ª Vara da Fazenda Pública Estadual">56ª Vara da Fazenda Pública Estadual</option>
+                            <option value="57ª Vara da Fazenda Pública Estadual">57ª Vara da Fazenda Pública Estadual</option>
+                            <option value="58ª Vara da Fazenda Pública Estadual">58ª Vara da Fazenda Pública Estadual</option>
+                            <option value="59ª Vara da Fazenda Pública Estadual">59ª Vara da Fazenda Pública Estadual</option>
+                            <option value="60ª Vara da Fazenda Pública Estadual">60ª Vara da Fazenda Pública Estadual</option>
+                        </optgroup>
+                        <optgroup label="Juizado Especial da Fazenda Pública Estadual">
+                            <option value="1º Juizado Especial da Fazenda Pública Estadual">1º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="2º Juizado Especial da Fazenda Pública Estadual">2º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="3º Juizado Especial da Fazenda Pública Estadual">3º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="4º Juizado Especial da Fazenda Pública Estadual">4º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="5º Juizado Especial da Fazenda Pública Estadual">5º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="6º Juizado Especial da Fazenda Pública Estadual">6º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="7º Juizado Especial da Fazenda Pública Estadual">7º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="8º Juizado Especial da Fazenda Pública Estadual">8º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="9º Juizado Especial da Fazenda Pública Estadual">9º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="10º Juizado Especial da Fazenda Pública Estadual">10º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="11º Juizado Especial da Fazenda Pública Estadual">11º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="12º Juizado Especial da Fazenda Pública Estadual">12º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="13º Juizado Especial da Fazenda Pública Estadual">13º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="14º Juizado Especial da Fazenda Pública Estadual">14º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="15º Juizado Especial da Fazenda Pública Estadual">15º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="16º Juizado Especial da Fazenda Pública Estadual">16º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="17º Juizado Especial da Fazenda Pública Estadual">17º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="18º Juizado Especial da Fazenda Pública Estadual">18º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="19º Juizado Especial da Fazenda Pública Estadual">19º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="20º Juizado Especial da Fazenda Pública Estadual">20º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="21º Juizado Especial da Fazenda Pública Estadual">21º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="22º Juizado Especial da Fazenda Pública Estadual">22º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="23º Juizado Especial da Fazenda Pública Estadual">23º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="24º Juizado Especial da Fazenda Pública Estadual">24º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="25º Juizado Especial da Fazenda Pública Estadual">25º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="26º Juizado Especial da Fazenda Pública Estadual">26º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="27º Juizado Especial da Fazenda Pública Estadual">27º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="28º Juizado Especial da Fazenda Pública Estadual">28º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="29º Juizado Especial da Fazenda Pública Estadual">29º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="30º Juizado Especial da Fazenda Pública Estadual">30º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="31º Juizado Especial da Fazenda Pública Estadual">31º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="32º Juizado Especial da Fazenda Pública Estadual">32º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="33º Juizado Especial da Fazenda Pública Estadual">33º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="34º Juizado Especial da Fazenda Pública Estadual">34º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="35º Juizado Especial da Fazenda Pública Estadual">35º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="36º Juizado Especial da Fazenda Pública Estadual">36º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="37º Juizado Especial da Fazenda Pública Estadual">37º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="38º Juizado Especial da Fazenda Pública Estadual">38º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="39º Juizado Especial da Fazenda Pública Estadual">39º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="40º Juizado Especial da Fazenda Pública Estadual">40º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="41º Juizado Especial da Fazenda Pública Estadual">41º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="42º Juizado Especial da Fazenda Pública Estadual">42º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="43º Juizado Especial da Fazenda Pública Estadual">43º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="44º Juizado Especial da Fazenda Pública Estadual">44º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="45º Juizado Especial da Fazenda Pública Estadual">45º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="46º Juizado Especial da Fazenda Pública Estadual">46º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="47º Juizado Especial da Fazenda Pública Estadual">47º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="48º Juizado Especial da Fazenda Pública Estadual">48º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="49º Juizado Especial da Fazenda Pública Estadual">49º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="50º Juizado Especial da Fazenda Pública Estadual">50º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="51º Juizado Especial da Fazenda Pública Estadual">51º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="52º Juizado Especial da Fazenda Pública Estadual">52º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="53º Juizado Especial da Fazenda Pública Estadual">53º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="54º Juizado Especial da Fazenda Pública Estadual">54º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="55º Juizado Especial da Fazenda Pública Estadual">55º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="56º Juizado Especial da Fazenda Pública Estadual">56º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="57º Juizado Especial da Fazenda Pública Estadual">57º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="58º Juizado Especial da Fazenda Pública Estadual">58º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="59º Juizado Especial da Fazenda Pública Estadual">59º Juizado Especial da Fazenda Pública Estadual</option>
+                            <option value="60º Juizado Especial da Fazenda Pública Estadual">60º Juizado Especial da Fazenda Pública Estadual</option>
+                        </optgroup>
+                        <optgroup label="Juizado Especial Civil">
+                            <option value="1º Juizado Especial Civil">1º Juizado Especial Civil</option>
+                            <option value="2º Juizado Especial Civil">2º Juizado Especial Civil</option>
+                            <option value="3º Juizado Especial Civil">3º Juizado Especial Civil</option>
+                            <option value="4º Juizado Especial Civil">4º Juizado Especial Civil</option>
+                            <option value="5º Juizado Especial Civil">5º Juizado Especial Civil</option>
+                            <option value="6º Juizado Especial Civil">6º Juizado Especial Civil</option>
+                            <option value="7º Juizado Especial Civil">7º Juizado Especial Civil</option>
+                            <option value="8º Juizado Especial Civil">8º Juizado Especial Civil</option>
+                            <option value="9º Juizado Especial Civil">9º Juizado Especial Civil</option>
+                            <option value="10º Juizado Especial Civil">10º Juizado Especial Civil</option>
+                            <option value="11º Juizado Especial Civil">11º Juizado Especial Civil</option>
+                            <option value="12º Juizado Especial Civil">12º Juizado Especial Civil</option>
+                            <option value="13º Juizado Especial Civil">13º Juizado Especial Civil</option>
+                            <option value="14º Juizado Especial Civil">14º Juizado Especial Civil</option>
+                            <option value="15º Juizado Especial Civil">15º Juizado Especial Civil</option>
+                            <option value="16º Juizado Especial Civil">16º Juizado Especial Civil</option>
+                            <option value="17º Juizado Especial Civil">17º Juizado Especial Civil</option>
+                            <option value="18º Juizado Especial Civil">18º Juizado Especial Civil</option>
+                            <option value="19º Juizado Especial Civil">19º Juizado Especial Civil</option>
+                            <option value="20º Juizado Especial Civil">20º Juizado Especial Civil</option>
+                            <option value="21º Juizado Especial Civil">21º Juizado Especial Civil</option>
+                            <option value="22º Juizado Especial Civil">22º Juizado Especial Civil</option>
+                            <option value="23º Juizado Especial Civil">23º Juizado Especial Civil</option>
+                            <option value="24º Juizado Especial Civil">24º Juizado Especial Civil</option>
+                            <option value="25º Juizado Especial Civil">25º Juizado Especial Civil</option>
+                            <option value="26º Juizado Especial Civil">26º Juizado Especial Civil</option>
+                            <option value="27º Juizado Especial Civil">27º Juizado Especial Civil</option>
+                            <option value="28º Juizado Especial Civil">28º Juizado Especial Civil</option>
+                            <option value="29º Juizado Especial Civil">29º Juizado Especial Civil</option>
+                            <option value="30º Juizado Especial Civil">30º Juizado Especial Civil</option>
+                            <option value="31º Juizado Especial Civil">31º Juizado Especial Civil</option>
+                            <option value="32º Juizado Especial Civil">32º Juizado Especial Civil</option>
+                            <option value="33º Juizado Especial Civil">33º Juizado Especial Civil</option>
+                            <option value="34º Juizado Especial Civil">34º Juizado Especial Civil</option>
+                            <option value="35º Juizado Especial Civil">35º Juizado Especial Civil</option>
+                            <option value="36º Juizado Especial Civil">36º Juizado Especial Civil</option>
+                            <option value="37º Juizado Especial Civil">37º Juizado Especial Civil</option>
+                            <option value="38º Juizado Especial Civil">38º Juizado Especial Civil</option>
+                            <option value="39º Juizado Especial Civil">39º Juizado Especial Civil</option>
+                            <option value="40º Juizado Especial Civil">40º Juizado Especial Civil</option>
+                            <option value="41º Juizado Especial Civil">41º Juizado Especial Civil</option>
+                            <option value="42º Juizado Especial Civil">42º Juizado Especial Civil</option>
+                            <option value="43º Juizado Especial Civil">43º Juizado Especial Civil</option>
+                            <option value="44º Juizado Especial Civil">44º Juizado Especial Civil</option>
+                            <option value="45º Juizado Especial Civil">45º Juizado Especial Civil</option>
+                            <option value="46º Juizado Especial Civil">46º Juizado Especial Civil</option>
+                            <option value="47º Juizado Especial Civil">47º Juizado Especial Civil</option>
+                            <option value="48º Juizado Especial Civil">48º Juizado Especial Civil</option>
+                            <option value="49º Juizado Especial Civil">49º Juizado Especial Civil</option>
+                            <option value="50º Juizado Especial Civil">50º Juizado Especial Civil</option>
+                            <option value="51º Juizado Especial Civil">51º Juizado Especial Civil</option>
+                            <option value="52º Juizado Especial Civil">52º Juizado Especial Civil</option>
+                            <option value="53º Juizado Especial Civil">53º Juizado Especial Civil</option>
+                            <option value="54º Juizado Especial Civil">54º Juizado Especial Civil</option>
+                            <option value="55º Juizado Especial Civil">55º Juizado Especial Civil</option>
+                            <option value="56º Juizado Especial Civil">56º Juizado Especial Civil</option>
+                            <option value="57º Juizado Especial Civil">57º Juizado Especial Civil</option>
+                            <option value="58º Juizado Especial Civil">58º Juizado Especial Civil</option>
+                            <option value="59º Juizado Especial Civil">59º Juizado Especial Civil</option>
+                            <option value="60º Juizado Especial Civil">60º Juizado Especial Civil</option>
+                        </optgroup>
+                        <optgroup label="Vara da Falência e Recuperação Judicial">
+                            <option value="1ª Vara da Falência e Recuperação Judicial">1ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="2ª Vara da Falência e Recuperação Judicial">2ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="3ª Vara da Falência e Recuperação Judicial">3ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="4ª Vara da Falência e Recuperação Judicial">4ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="5ª Vara da Falência e Recuperação Judicial">5ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="6ª Vara da Falência e Recuperação Judicial">6ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="7ª Vara da Falência e Recuperação Judicial">7ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="8ª Vara da Falência e Recuperação Judicial">8ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="9ª Vara da Falência e Recuperação Judicial">9ª Vara da Falência e Recuperação Judicial</option>
+                            <option value="10ª Vara da Falência e Recuperação Judicial">10ª Vara da Falência e Recuperação Judicial</option>
+                        </optgroup>
+                        <optgroup label="Juizado Especial Criminal">
+                            <option value="1º Juizado Especial Criminal">1º Juizado Especial Criminal</option>
+                            <option value="2º Juizado Especial Criminal">2º Juizado Especial Criminal</option>
+                            <option value="3º Juizado Especial Criminal">3º Juizado Especial Criminal</option>
+                            <option value="4º Juizado Especial Criminal">4º Juizado Especial Criminal</option>
+                            <option value="5º Juizado Especial Criminal">5º Juizado Especial Criminal</option>
+                            <option value="6º Juizado Especial Criminal">6º Juizado Especial Criminal</option>
+                            <option value="7º Juizado Especial Criminal">7º Juizado Especial Criminal</option>
+                            <option value="8º Juizado Especial Criminal">8º Juizado Especial Criminal</option>
+                            <option value="9º Juizado Especial Criminal">9º Juizado Especial Criminal</option>
+                            <option value="10º Juizado Especial Criminal">10º Juizado Especial Criminal</option>
+                            <option value="11º Juizado Especial Criminal">11º Juizado Especial Criminal</option>
+                            <option value="12º Juizado Especial Criminal">12º Juizado Especial Criminal</option>
+                            <option value="13º Juizado Especial Criminal">13º Juizado Especial Criminal</option>
+                            <option value="14º Juizado Especial Criminal">14º Juizado Especial Criminal</option>
+                            <option value="15º Juizado Especial Criminal">15º Juizado Especial Criminal</option>
+                            <option value="16º Juizado Especial Criminal">16º Juizado Especial Criminal</option>
+                            <option value="17º Juizado Especial Criminal">17º Juizado Especial Criminal</option>
+                            <option value="18º Juizado Especial Criminal">18º Juizado Especial Criminal</option>
+                            <option value="19º Juizado Especial Criminal">19º Juizado Especial Criminal</option>
+                            <option value="20º Juizado Especial Criminal">20º Juizado Especial Criminal</option>
+                            <option value="21º Juizado Especial Criminal">21º Juizado Especial Criminal</option>
+                            <option value="22º Juizado Especial Criminal">22º Juizado Especial Criminal</option>
+                            <option value="23º Juizado Especial Criminal">23º Juizado Especial Criminal</option>
+                            <option value="24º Juizado Especial Criminal">24º Juizado Especial Criminal</option>
+                            <option value="25º Juizado Especial Criminal">25º Juizado Especial Criminal</option>
+                            <option value="26º Juizado Especial Criminal">26º Juizado Especial Criminal</option>
+                            <option value="27º Juizado Especial Criminal">27º Juizado Especial Criminal</option>
+                            <option value="28º Juizado Especial Criminal">28º Juizado Especial Criminal</option>
+                            <option value="29º Juizado Especial Criminal">29º Juizado Especial Criminal</option>
+                            <option value="30º Juizado Especial Criminal">30º Juizado Especial Criminal</option>
+                        </optgroup>
+                        <optgroup label="Tribunal do Júri">
+                            <option value="1º Tribunal do Júri">1º Tribunal do Júri</option>
+                            <option value="2º Tribunal do Júri">2º Tribunal do Júri</option>
+                            <option value="3º Tribunal do Júri">3º Tribunal do Júri</option>
+                            <option value="4º Tribunal do Júri">4º Tribunal do Júri</option>
+                            <option value="5º Tribunal do Júri">5º Tribunal do Júri</option>
+                            <option value="6º Tribunal do Júri">6º Tribunal do Júri</option>
+                            <option value="7º Tribunal do Júri">7º Tribunal do Júri</option>
+                            <option value="8º Tribunal do Júri">8º Tribunal do Júri</option>
+                            <option value="9º Tribunal do Júri">9º Tribunal do Júri</option>
+                            <option value="10º Tribunal do Júri">10º Tribunal do Júri</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="naturezaAcao">Natureza da Ação *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base); max-height: 400px; overflow-y: auto;">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DANOS MORAIS"> DANOS MORAIS</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DANOS MATERIAIS"> DANOS MATERIAIS</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DANOS ESTÉTICOS"> DANOS ESTÉTICOS</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="COBRANÇA DE CONTRATO"> COBRANÇA DE CONTRATO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="INVENTÁRIO"> INVENTÁRIO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DIVÓRCIO"> DIVÓRCIO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="GUARDA"> GUARDA</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="ALIMENTOS"> ALIMENTOS</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="EXECUÇÃO DE ALIMENTOS RITO ART. 528"> EXECUÇÃO DE ALIMENTOS RITO ART. 528</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="EXECUÇÃO DE ALIMENTOS RITO ART. 523"> EXECUÇÃO DE ALIMENTOS RITO ART. 523</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="OBRIGAÇÃO DE FAZER"> OBRIGAÇÃO DE FAZER</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="OBRIGAÇÃO DE DAR"> OBRIGAÇÃO DE DAR</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="OBRIGAÇÃO DE ENTREGAR"> OBRIGAÇÃO DE ENTREGAR</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DECL. INEXISTÊNCIA DE RELAÇÃO JURÍDICA"> DECL. INEXISTÊNCIA DE RELAÇÃO JURÍDICA</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DESPEJO"> DESPEJO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="USUCAPIÃO"> USUCAPIÃO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="REINTEGRAÇÃO DE POSSE"> REINTEGRAÇÃO DE POSSE</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="IMISSÃO NA POSSE"> IMISSÃO NA POSSE</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DAÇÃO EM PAGAMENTO"> DAÇÃO EM PAGAMENTO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="ANULAÇÃO DE DÉBITO FISCAL"> ANULAÇÃO DE DÉBITO FISCAL</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="EXCEÇÃO DE PRÉ-EXECUTIVIDADE"> EXCEÇÃO DE PRÉ-EXECUTIVIDADE</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="EXECUÇÃO FISCAL"> EXECUÇÃO FISCAL</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="VIOLÊNCIA DOMÉSTICA E FAMILIAR"> VIOLÊNCIA DOMÉSTICA E FAMILIAR</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="CALÚNIA"> CALÚNIA</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="INJÚRIA"> INJÚRIA</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DIFAMAÇÃO"> DIFAMAÇÃO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DIRIGIR SEM HABILITAÇÃO"> DIRIGIR SEM HABILITAÇÃO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DESACATO"> DESACATO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="ESTELIONATO"> ESTELIONATO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="DEFEITO DO PRODUTO"> DEFEITO DO PRODUTO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="VÍCIO DO PRODUTO"> VÍCIO DO PRODUTO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="ATRASO NA ENTREGA DO PRODUTO"> ATRASO NA ENTREGA DO PRODUTO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="NEGATIVAÇÃO ILEGAL EM CADASTROS"> NEGATIVAÇÃO ILEGAL EM CADASTROS</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="RECLAMAÇÃO TRABALHISTA - ORDINÁRIO"> RECLAMAÇÃO TRABALHISTA - ORDINÁRIO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="RECLAMAÇÃO TRABALHISTA - SUMÁRIO"> RECLAMAÇÃO TRABALHISTA - SUMÁRIO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="RECLAMAÇÃO TRABALHISTA - SUMARÍSSIMO"> RECLAMAÇÃO TRABALHISTA - SUMARÍSSIMO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="RECONHECIMENTO DE VÍNCULO EMPREGATÍCIO"> RECONHECIMENTO DE VÍNCULO EMPREGATÍCIO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="RESCISÃO INDIRETA DO CONTRATO"> RESCISÃO INDIRETA DO CONTRATO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="REVERSÃO DE JUSTA CAUSA"> REVERSÃO DE JUSTA CAUSA</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="checkbox" class="naturezaCheckbox" value="CONSIGNAÇÃO EM PAGAMENTO"> CONSIGNAÇÃO EM PAGAMENTO</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="instancia">Instância *</label>
+                    <select id="instancia">
+                        <option value="">Selecione</option>
+                        <option value="1ª Instância">1ª Instância</option>
+                        <option value="2ª Instância">2ª Instância</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="statusProcesso">Status *</label>
+                    <select id="statusProcesso">
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Aguardando Audiência">Aguardando Audiência</option>
+                        <option value="Encerrado">Encerrado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="faseExecucao">Fase do Processo *</label>
+                    <select id="faseExecucao">
+                        <option value="">Selecione uma fase</option>
+                        <option value="INSTRUÇÃO">INSTRUÇÃO</option>
+                        <option value="RECURSAL 2ª INSTÂNCIA">RECURSAL 2ª INSTÂNCIA</option>
+                        <option value="RECURSAL STJ E STF">RECURSAL STJ E STF</option>
+                        <option value="EXECUÇÃO">EXECUÇÃO</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="situacaoProcesso">Situação do Processo *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="situacao" value="PROCESSO ATIVO" onchange="atualizarVisibilidadeDatas()"> PROCESSO ATIVO</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="situacao" value="ARQUIVO PROVISORIAMENTE" onchange="atualizarVisibilidadeDatas()"> ARQUIVO PROVISORIAMENTE</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="situacao" value="ARQUIVADO DEFINITIVAMENTE" onchange="atualizarVisibilidadeDatas()"> ARQUIVADO DEFINITIVAMENTE</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="situacao" value="EXTINTO" onchange="atualizarVisibilidadeDatas()"> PROCESSO EXTINTO</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="prognostico">Prognóstico *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="prognostico" value="Provável"> Provável</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="prognostico" value="Improvável"> Improvável</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="prognostico" value="Remoto"> Remoto</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="prognostico" value="Possível"> Possível</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row" id="datasExtincaoArquivamento" style="display: none;">
+                <div class="form-group">
+                    <label for="dataExtincao">Data da Extinção</label>
+                    <input type="date" id="dataExtincao">
+                </div>
+                <div class="form-group">
+                    <label for="dataArquivamento">Data do Arquivamento</label>
+                    <input type="date" id="dataArquivamento">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dataDistribuicao">Data da Distribuição *</label>
+                    <input type="date" id="dataDistribuicao">
+                </div>
+                <div class="form-group">
+                    <label for="dataSentenca">Data da Sentença</label>
+                    <input type="date" id="dataSentenca">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dataAcordao">Data do Acordão</label>
+                    <input type="date" id="dataAcordao">
+                </div>
+                <div class="form-group">
+                    <label for="valorCausa">Valor da Causa (R$)</label>
+                    <input type="number" id="valorCausa" placeholder="0,00" step="0.01">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="valorCondenacao">Valor da Condenação (R$)</label>
+                    <input type="number" id="valorCondenacao" placeholder="0,00" step="0.01">
+                </div>
+            </div>
+            
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-16); font-size: var(--font-size-lg); color: var(--color-primary);">Dados da Parte Contrária</h3>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="nomeParteContraria">Nome da Parte Contrária *</label>
+                    <input type="text" id="nomeParteContraria" placeholder="Ex: João Silva">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="rgParteContraria">RG</label>
+                    <input type="text" id="rgParteContraria" placeholder="Ex: 12.345.678-9">
+                </div>
+                <div class="form-group">
+                    <label for="cpfParteContraria">CPF</label>
+                    <input type="text" id="cpfParteContraria" placeholder="Ex: 123.456.789-00">
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="enderecoParteContraria">Endereço</label>
+                    <input type="text" id="enderecoParteContraria" placeholder="Ex: Rua A, nº 123">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefoneParteContraria">Telefone</label>
+                    <input type="tel" id="telefoneParteContraria" placeholder="Ex: (11) 99999-9999">
+                </div>
+                <div class="form-group">
+                    <label for="emailParteContraria">E-mail</label>
+                    <input type="email" id="emailParteContraria" placeholder="Ex: parte@email.com">
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="advogadoParteContraria">Advogado da Parte Contrária</label>
+                    <input type="text" id="advogadoParteContraria" placeholder="Ex: Dr. Carlos Silva - OAB/SP 123456">
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="andamentoProcesso">Andamento do Processo</label>
+                    <textarea id="andamentoProcesso" placeholder="Descreva o andamento atual do processo..." style="min-height: 120px;"></textarea>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="resumoProcesso">Resumo do Caso (máx. 50.000 caracteres)</label>
+                    <textarea id="resumoProcesso" placeholder="Escreva um resumo detalhado do caso..." maxlength="50000" style="min-height: 180px;"></textarea>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-4);">
+                        <span id="contadorCaracteres">0</span> / 50.000 caracteres
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="descricaoProcesso">Descrição/Notas</label>
+                    <textarea id="descricaoProcesso" placeholder="Descreva o caso e observações adicionais..."></textarea>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-16); font-size: var(--font-size-lg); color: var(--color-primary);">Honorários de Sucumbência</h3>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label>Fase de Instrução *</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); padding: var(--space-12); background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-base);">
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="percentualInstrucao" value="10"> 10%</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="percentualInstrucao" value="15"> 15%</label>
+                        <label style="display: flex; align-items: center; gap: var(--space-8); font-weight: normal; margin-bottom: 0;"><input type="radio" name="percentualInstrucao" value="20"> 20%</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="valorHonorarioInstrucao">Valor Honorários Instrução (R$)</label>
+                    <input type="number" id="valorHonorarioInstrucao" placeholder="0,00" step="0.01">
+                </div>
+            </div>
+            
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="valorHonorarioCumprimento">Honorários Sucumbência - Cumprimento de Sentença (10%) R$ *</label>
+                    <input type="number" id="valorHonorarioCumprimento" placeholder="0,00" step="0.01">
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="adicionarProcesso()">✓ Adicionar Processo</button>
+                <button class="btn btn-secondary" onclick="limparFormProcesso()">⟳ Limpar</button>
+            </div>
+            
+            <div id="alertaProcesso"></div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Cliente</th>
+                        <th>Área</th>
+                        <th>Vara/Fórum</th>
+                        <th>Parte Contrária</th>
+                        <th>Status</th>
+                        <th>Valor da Causa</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaProcessos">
+                    <tr class="empty-state">
+                        <td colspan="6">Nenhum processo cadastrado</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ABA: RELATÓRIO -->
+        <div id="relatorio" class="tab-content">
+            <h2>Relatório de Processos por Área</h2>
+            
+            <div id="statsContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📊</div>
+                    <p>Adicione processos para visualizar o relatório</p>
+                </div>
+            </div>
+            
+            <h2 style="margin-top: 40px;">Detalhamento por Área</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Área Jurídica</th>
+                        <th style="text-align: center;">Quantidade</th>
+                        <th style="text-align: center;">Percentual</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaRelatorio">
+                    <tr class="empty-state">
+                        <td colspan="3">Nenhum dado disponível</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ABA: EXPORTAR -->
+        <div id="exportar" class="tab-content">
+            <h2>Exportar Dados</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-16); margin: var(--space-24) 0;">
+                <div class="stat-card">
+                    <div class="stat-label">Total de Clientes</div>
+                    <div class="stat-number" id="totalClientes">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total de Processos</div>
+                    <div class="stat-number" id="totalProcessos">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Processos em Andamento</div>
+                    <div class="stat-number" id="processosAndamento">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Processos Encerrados</div>
+                    <div class="stat-number" id="processosEncerrados">0</div>
+                </div>
+            </div>
+            
+            <h2>Opções de Exportação</h2>
+            <div class="btn-group">
+                <button class="export-btn" onclick="exportarCSV()">📥 Exportar Clientes (CSV)</button>
+                <button class="export-btn" onclick="exportarProcessosCSV()">📥 Exportar Processos (CSV)</button>
+                <button class="export-btn" onclick="exportarJSON()">📥 Exportar Tudo (JSON)</button>
+            </div>
+            
+            <h2 style="margin-top: 40px;">Gestão de Dados</h2>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="importarJSON()">📤 Importar JSON</button>
+                <button class="btn btn-danger" onclick="limparTudoConfirm()">🗑️ Limpar Todos os Dados</button>
+            </div>
+            
+            <div id="alertaExportar"></div>
+            <input type="file" id="fileInput" accept=".json" style="display: none;">
+        </div>
+    </div>
+    
+    <script>
+        // Dados globais
+        let clientes = [];
+        let processos = [];
+        
+        // Identificador único do usuário (baseado no navegador/dispositivo)
+        function gerarIdDispositivo() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('deviceId', deviceId);
+            }
+            return deviceId;
+        }
+        
+        const API_URL = 'https://jsonbin.io/api/v3'; // Serviço gratuito de sincronização em nuvem
+        const API_KEY = '$2b$10$M1.8NqKJ8K7LJ9M2Q3R4S5T6U7V8W9X0Y1Z2A3B4C5D6E7F8G9H0I1J2'; // Chave pública para demonstração
+        
+        // IDs dos bins para armazenar dados na nuvem
+        let binIdClientes = null;
+        let binIdProcessos = null;
+        
+        // Inicializar bins na nuvem
+        async function inicializarBins() {
+            const deviceId = gerarIdDispositivo();
+            
+            try {
+                // Tentar recuperar IDs existentes
+                const savedBins = localStorage.getItem('bins_' + deviceId);
+                if (savedBins) {
+                    const bins = JSON.parse(savedBins);
+                    binIdClientes = bins.clientes;
+                    binIdProcessos = bins.processos;
+                    return;
+                }
+                
+                // Criar novos bins se não existirem
+                const clientesResponse = await fetch(`${API_URL}/b`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ clientes: [] })
+                });
+                
+                const processosResponse = await fetch(`${API_URL}/b`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ processos: [] })
+                });
+                
+                if (clientesResponse.ok && processosResponse.ok) {
+                    const clientesData = await clientesResponse.json();
+                    const processosData = await processosResponse.json();
+                    
+                    binIdClientes = clientesData.metadata.id;
+                    binIdProcessos = processosData.metadata.id;
+                    
+                    // Salvar IDs localmente
+                    localStorage.setItem('bins_' + deviceId, JSON.stringify({
+                        clientes: binIdClientes,
+                        processos: binIdProcessos
+                    }));
+                }
+            } catch (error) {
+                console.log('Modo offline ativado: usando apenas localStorage');
+            }
+        }
+        
+        // Carregar dados da nuvem ou localStorage
+        async function carregarDados() {
+            await inicializarBins();
+            
+            try {
+                // Tentar carregar da nuvem
+                if (binIdClientes && binIdProcessos) {
+                    const clientesResp = await fetch(`${API_URL}/b/${binIdClientes}/latest`, {
+                        headers: { 'X-Master-Key': API_KEY }
+                    });
+                    const processosResp = await fetch(`${API_URL}/b/${binIdProcessos}/latest`, {
+                        headers: { 'X-Master-Key': API_KEY }
+                    });
+                    
+                    if (clientesResp.ok && processosResp.ok) {
+                        const clientesData = await clientesResp.json();
+                        const processosData = await processosResp.json();
+                        
+                        clientes = clientesData.record.clientes || [];
+                        processos = processosData.record.processos || [];
+                        
+                        atualizarVisualizacoes();
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.log('Erro ao carregar da nuvem, usando localStorage');
+            }
+            
+            // Fallback: usar localStorage
+            const clientesSalvos = localStorage.getItem('clientes');
+            const processosSalvos = localStorage.getItem('processos');
+            
+            if (clientesSalvos) {
+                clientes = JSON.parse(clientesSalvos);
+            }
+            if (processosSalvos) {
+                processos = JSON.parse(processosSalvos);
+            }
+            
+            atualizarVisualizacoes();
+        }
+        
+        // Salvar dados na nuvem e localStorage
+        async function salvarDados() {
+            // Sempre salvar no localStorage como backup
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            localStorage.setItem('processos', JSON.stringify(processos));
+            
+            // Tentar salvar na nuvem
+            try {
+                if (binIdClientes && binIdProcessos) {
+                    await fetch(`${API_URL}/b/${binIdClientes}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': API_KEY
+                        },
+                        body: JSON.stringify({ clientes })
+                    });
+                    
+                    await fetch(`${API_URL}/b/${binIdProcessos}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': API_KEY
+                        },
+                        body: JSON.stringify({ processos })
+                    });
+                }
+            } catch (error) {
+                console.log('Dados salvos localmente. Sincronização com nuvem falhou.');
+            }
+        }
+        
+        // CLIENTES
+        function adicionarCliente() {
+            const nome = document.getElementById('nomeCliente').value.trim();
+            const cpfCnpj = document.getElementById('cpfCnpj').value.trim();
+            const telefone = document.getElementById('telefoneCl').value.trim();
+            const email = document.getElementById('emailCl').value.trim();
+            const endereco = document.getElementById('enderecoCl').value.trim();
+            
+            const areasCheckboxes = document.querySelectorAll('.areaCheckbox:checked');
+            const areas = Array.from(areasCheckboxes).map(cb => cb.value);
+            
+            if (!nome || !cpfCnpj) {
+                mostrarAlerta('alertaCliente', 'Por favor, preencha nome e CPF/CNPJ', 'alert-info');
+                return;
+            }
+            
+            if (areas.length === 0) {
+                mostrarAlerta('alertaCliente', 'Por favor, selecione pelo menos uma área de atuação', 'alert-info');
+                return;
+            }
+            
+            const tipoHonorario = document.querySelector('input[name="tipoHonorario"]:checked')?.value || '';
+            const escopoHonorarios = document.querySelector('input[name="escopoHonorarios"]:checked')?.value || '';
+            
+            if (!tipoHonorario || !escopoHonorarios) {
+                mostrarAlerta('alertaCliente', 'Por favor, preencha os campos de honorários e escopo', 'alert-info');
+                return;
+            }
+            
+            let honorarios = {
+                tipo: tipoHonorario,
+                formaPagamento: document.getElementById('formaPagamento').value,
+                escopo: escopoHonorarios
+            };
+            
+            if (tipoHonorario === 'a_vista') {
+                honorarios.valorAvista = document.getElementById('valorHonorarioAvista').value;
+                honorarios.dataVencimentoAvista = document.getElementById('dataVencimentoAvista').value;
+                
+                if (!honorarios.valorAvista || !honorarios.dataVencimentoAvista || !document.getElementById('formaPagamento').value) {
+                    mostrarAlerta('alertaCliente', 'Por favor, preencha valor e data de vencimento dos honorários à vista', 'alert-info');
+                    return;
+                }
+            } else if (tipoHonorario === 'entrada_parcelas') {
+                honorarios.valorEntrada = document.getElementById('valorEntrada').value;
+                honorarios.dataVencimentoEntrada = document.getElementById('dataVencimentoEntrada').value;
+                honorarios.numeroParcelas = document.getElementById('numeroParcelas').value;
+                honorarios.valorParcela = document.getElementById('valorParcela').value;
+                honorarios.dataPrimeiraParcela = document.getElementById('dataPrimeiraParcela').value;
+                honorarios.frequenciaParcelas = document.getElementById('frequenciaParcelas').value;
+                
+                if (!honorarios.valorEntrada || !honorarios.dataVencimentoEntrada || !honorarios.numeroParcelas || !honorarios.valorParcela || !honorarios.dataPrimeiraParcela || !honorarios.frequenciaParcelas || !document.getElementById('formaPagamento').value) {
+                    mostrarAlerta('alertaCliente', 'Por favor, preencha todos os campos de entrada e parcelas', 'alert-info');
+                    return;
+                }
+            }
+            
+            const servicosAdicionais = {};
+            document.querySelectorAll('.servicoAdicionalCheckbox:checked').forEach((checkbox, index) => {
+                const valor = checkbox.parentElement.querySelector('.servicoAdicionalValor').value;
+                servicosAdicionais[checkbox.value] = valor;
+            });
+            
+            const cliente = {
+                id: Date.now(),
+                nome,
+                cpfCnpj,
+                telefone,
+                email,
+                endereco,
+                areas,
+                honorarios,
+                servicosAdicionais
+            };
+            
+            clientes.push(cliente);
+            salvarDados();
+            limparFormCliente();
+            mostrarAlerta('alertaCliente', '✓ Cliente adicionado com sucesso!', 'alert-success');
+            atualizarVisualizacoes();
+        }
+        
+        function atualizarVisibilidadeHonorarios() {
+            const tipoHonorario = document.querySelector('input[name="tipoHonorario"]:checked')?.value || '';
+            const avistaDiv = document.getElementById('honorariosAvista');
+            const entradaParcelasDiv = document.getElementById('honorariosEntradaParcelas');
+            
+            if (tipoHonorario === 'a_vista') {
+                avistaDiv.style.display = 'grid';
+                entradaParcelasDiv.style.display = 'none';
+            } else if (tipoHonorario === 'entrada_parcelas') {
+                avistaDiv.style.display = 'none';
+                entradaParcelasDiv.style.display = 'block';
+            } else {
+                avistaDiv.style.display = 'none';
+                entradaParcelasDiv.style.display = 'none';
+            }
+        }
+        
+        function gerarParcelas() {
+            const numeroParcelas = parseInt(document.getElementById('numeroParcelas').value) || 0;
+            const valorParcela = parseFloat(document.getElementById('valorParcela').value) || 0;
+            const dataPrimeira = document.getElementById('dataPrimeiraParcela').value;
+            const frequencia = document.getElementById('frequenciaParcelas').value;
+            
+            const tabelaDiv = document.getElementById('tabelaParcelas');
+            
+            if (numeroParcelas <= 0 || !dataPrimeira || !frequencia) {
+                tabelaDiv.innerHTML = '';
+                return;
+            }
+            
+            let html = '<table style="width: 100%; margin-top: var(--space-12);"><thead style="background-color: rgba(33, 128, 141, 0.1); border-bottom: 2px solid var(--color-primary);"><tr><th style="padding: var(--space-12); text-align: left; font-weight: var(--font-weight-semibold); color: var(--color-primary);">Parcela</th><th style="padding: var(--space-12); text-align: left; font-weight: var(--font-weight-semibold); color: var(--color-primary);">Data</th><th style="padding: var(--space-12); text-align: right; font-weight: var(--font-weight-semibold); color: var(--color-primary);">Valor</th></tr></thead><tbody>';
+            
+            let dataAtual = new Date(dataPrimeira + 'T00:00:00');
+            
+            for (let i = 1; i <= numeroParcelas; i++) {
+                const dataFormatada = dataAtual.toLocaleDateString('pt-BR');
+                const valorFormatado = valorParcela.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                
+                html += `<tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: var(--space-12);">#${i}</td><td style="padding: var(--space-12);">${dataFormatada}</td><td style="padding: var(--space-12); text-align: right; font-weight: var(--font-weight-medium);">R$ ${valorFormatado}</td></tr>`;
+                
+                if (frequencia === 'mensal') {
+                    dataAtual.setMonth(dataAtual.getMonth() + 1);
+                } else if (frequencia === 'bimensal') {
+                    dataAtual.setMonth(dataAtual.getMonth() + 2);
+                } else if (frequencia === 'trimestral') {
+                    dataAtual.setMonth(dataAtual.getMonth() + 3);
+                }
+            }
+            
+            html += '</tbody></table>';
+            tabelaDiv.innerHTML = html;
+        }
+        
+        function limparFormCliente() {
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('cpfCnpj').value = '';
+            document.getElementById('telefoneCl').value = '';
+            document.getElementById('emailCl').value = '';
+            document.getElementById('enderecoCl').value = '';
+            document.querySelectorAll('.areaCheckbox').forEach(cb => cb.checked = false);
+            
+            document.querySelectorAll('input[name="tipoHonorario"]').forEach(r => r.checked = false);
+            document.getElementById('valorHonorarioAvista').value = '';
+            document.getElementById('dataVencimentoAvista').value = '';
+            document.getElementById('valorEntrada').value = '';
+            document.getElementById('dataVencimentoEntrada').value = '';
+            document.getElementById('numeroParcelas').value = '';
+            document.getElementById('valorParcela').value = '';
+            document.getElementById('dataPrimeiraParcela').value = '';
+            document.getElementById('frequenciaParcelas').value = '';
+            document.getElementById('formaPagamento').value = '';
+            document.getElementById('tabelaParcelas').innerHTML = '';
+            
+            document.querySelectorAll('input[name="escopoHonorarios"]').forEach(r => r.checked = false);
+            document.querySelectorAll('.servicoAdicionalCheckbox').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.servicoAdicionalValor').forEach(inp => inp.value = '');
+            
+            atualizarVisibilidadeHonorarios();
+        }
+        
+        function deletarCliente(id) {
+            if (confirm('Tem certeza que deseja deletar este cliente?')) {
+                clientes = clientes.filter(c => c.id !== id);
+                salvarDados();
+                atualizarVisualizacoes();
+            }
+        }
+        
+        // PROCESSOS
+        function atualizarVisibilidadeDatas() {
+            const situacao = document.querySelector('input[name="situacao"]:checked')?.value || '';
+            const datasDiv = document.getElementById('datasExtincaoArquivamento');
+            
+            if (situacao === 'EXTINTO' || situacao === 'ARQUIVO PROVISORIAMENTE' || situacao === 'ARQUIVADO DEFINITIVAMENTE') {
+                datasDiv.style.display = 'grid';
+            } else {
+                datasDiv.style.display = 'none';
+                document.getElementById('dataExtincao').value = '';
+                document.getElementById('dataArquivamento').value = '';
+            }
+        }
+        
+        function adicionarProcesso() {
+            const numero = document.getElementById('numeroProcesso').value.trim();
+            const clienteId = document.getElementById('clienteProcesso').value;
+            const area = document.getElementById('areaProcesso').value;
+            const forum = document.getElementById('forum').value.trim();
+            const vara = document.getElementById('vara').value.trim();
+            const naturezaAcao = document.getElementById('naturezaAcao').value.trim();
+            const instancia = document.getElementById('instancia').value;
+            const status = document.getElementById('statusProcesso').value;
+            const faseExecucao = document.getElementById('faseExecucao').value.trim();
+            const situacaoProcesso = document.querySelector('input[name="situacao"]:checked')?.value || '';
+            const prognostico = document.querySelector('input[name="prognostico"]:checked')?.value || '';
+            const dataExtincao = document.getElementById('dataExtincao').value;
+            const dataArquivamento = document.getElementById('dataArquivamento').value;
+            const dataDistribuicao = document.getElementById('dataDistribuicao').value;
+            const dataSentenca = document.getElementById('dataSentenca').value;
+            const dataAcordao = document.getElementById('dataAcordao').value;
+            const valorCausa = document.getElementById('valorCausa').value;
+            const valorCondenacao = document.getElementById('valorCondenacao').value;
+            const nomeParteContraria = document.getElementById('nomeParteContraria').value.trim();
+            const rgParteContraria = document.getElementById('rgParteContraria').value.trim();
+            const cpfParteContraria = document.getElementById('cpfParteContraria').value.trim();
+            const enderecoParteContraria = document.getElementById('enderecoParteContraria').value.trim();
+            const telefoneParteContraria = document.getElementById('telefoneParteContraria').value.trim();
+            const emailParteContraria = document.getElementById('emailParteContraria').value.trim();
+            const advogadoParteContraria = document.getElementById('advogadoParteContraria').value.trim();
+            const descricao = document.getElementById('descricaoProcesso').value.trim();
+            
+            const naturezasCheckboxes = document.querySelectorAll('.naturezaCheckbox:checked');
+            const naturezas = Array.from(naturezasCheckboxes).map(cb => cb.value);
+            
+            if (!numero || !clienteId || !area || !forum || !vara || naturezas.length === 0 || !instancia || !dataDistribuicao || !situacaoProcesso || !prognostico) {
+                mostrarAlerta('alertaProcesso', 'Por favor, preencha todos os campos obrigatórios (*)', 'alert-info');
+                return;
+            }
+            
+            const processo = {
+                id: Date.now(),
+                numero,
+                clienteId: parseInt(clienteId),
+                area,
+                forum,
+                vara,
+                naturezas,
+                instancia,
+                status,
+                faseExecucao,
+                situacaoProcesso,
+                prognostico,
+                andamentoProcesso,
+                resumoProcesso,
+                dataExtincao,
+                dataArquivamento,
+                dataDistribuicao,
+                dataSentenca,
+                dataAcordao,
+                valorCausa,
+                valorCondenacao,
+                nomeParteContraria,
+                rgParteContraria,
+                cpfParteContraria,
+                enderecoParteContraria,
+                telefoneParteContraria,
+                emailParteContraria,
+                advogadoParteContraria,
+                descricao
+            };
+            
+            processos.push(processo);
+            salvarDados();
+            limparFormProcesso();
+            mostrarAlerta('alertaProcesso', '✓ Processo adicionado com sucesso!', 'alert-success');
+            atualizarVisualizacoes();
+        }
+        
+        function limparFormProcesso() {
+            document.getElementById('numeroProcesso').value = '';
+            document.getElementById('clienteProcesso').value = '';
+            document.getElementById('areaProcesso').value = '';
+            document.getElementById('forum').value = '';
+            document.getElementById('vara').value = '';
+            document.getElementById('naturezaAcao').value = '';
+            document.getElementById('instancia').value = '';
+            document.getElementById('statusProcesso').value = 'Em Andamento';
+            document.getElementById('faseExecucao').value = '';
+            document.getElementById('dataExtincao').value = '';
+            document.getElementById('dataArquivamento').value = '';
+            document.getElementById('dataDistribuicao').value = '';
+            document.getElementById('dataSentenca').value = '';
+            document.getElementById('dataAcordao').value = '';
+            document.getElementById('valorCausa').value = '';
+            document.getElementById('valorCondenacao').value = '';
+            document.getElementById('nomeParteContraria').value = '';
+            document.getElementById('rgParteContraria').value = '';
+            document.getElementById('cpfParteContraria').value = '';
+            document.getElementById('enderecoParteContraria').value = '';
+            document.getElementById('telefoneParteContraria').value = '';
+            document.getElementById('emailParteContraria').value = '';
+            document.getElementById('advogadoParteContraria').value = '';
+            document.getElementById('andamentoProcesso').value = '';
+            document.getElementById('resumoProcesso').value = '';
+            document.getElementById('descricaoProcesso').value = '';
+            document.getElementById('contadorCaracteres').textContent = '0';
+            document.querySelectorAll('input[name="situacao"]').forEach(r => r.checked = false);
+            document.querySelectorAll('input[name="prognostico"]').forEach(r => r.checked = false);
+            atualizarVisibilidadeDatas();
+        }
+        
+        function deletarProcesso(id) {
+            if (confirm('Tem certeza que deseja deletar este processo?')) {
+                processos = processos.filter(p => p.id !== id);
+                salvarDados();
+                atualizarVisualizacoes();
+            }
+        }
+        
+        // VISUALIZAÇÕES
+        function atualizarTabelaClientes() {
+            const tbody = document.getElementById('tabelaClientes');
+            
+            if (clientes.length === 0) {
+                tbody.innerHTML = '<tr class="empty-state"><td colspan="5">Nenhum cliente cadastrado</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = clientes.map(cliente => {
+                const areasTexto = cliente.areas && cliente.areas.length > 0 ? cliente.areas.join(', ') : '-';
+                return `
+                    <tr>
+                        <td>${cliente.nome}</td>
+                        <td>${cliente.cpfCnpj}</td>
+                        <td style="font-size: var(--font-size-sm);">${areasTexto}</td>
+                        <td>${cliente.telefone || '-'}</td>
+                        <td>${cliente.email || '-'}</td>
+                        <td style="text-align: center;"><button class="btn btn-danger" onclick="deletarCliente(${cliente.id})">Deletar</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function atualizarSelectClientes() {
+            const select = document.getElementById('clienteProcesso');
+            const opcoes = '<option value="">Selecione um cliente</option>' + 
+                          clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+            select.innerHTML = opcoes;
+        }
+        
+        function preencherAreaProcesso() {
+            const clienteId = parseInt(document.getElementById('clienteProcesso').value);
+            const areaSelect = document.getElementById('areaProcesso');
+            
+            if (!clienteId) {
+                areaSelect.innerHTML = '<option value="">Selecione uma área</option>';
+                return;
+            }
+            
+            const cliente = clientes.find(c => c.id === clienteId);
+            if (!cliente || !cliente.areas || cliente.areas.length === 0) {
+                areaSelect.innerHTML = '<option value="">Nenhuma área disponível para este cliente</option>';
+                return;
+            }
+            
+            const opcoes = '<option value="">Selecione uma área</option>' + 
+                          cliente.areas.map(area => `<option value="${area}">${area}</option>`).join('');
+            areaSelect.innerHTML = opcoes;
+        }
+        
+        function atualizarTabelaProcessos() {
+            const tbody = document.getElementById('tabelaProcessos');
+            
+            if (processos.length === 0) {
+                tbody.innerHTML = '<tr class="empty-state"><td colspan="6">Nenhum processo cadastrado</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = processos.map(processo => {
+                const cliente = clientes.find(c => c.id === processo.clienteId);
+                const nomeCliente = cliente ? cliente.nome : 'Cliente não encontrado';
+                
+                let badgeClass = 'badge-info';
+                if (processo.status === 'Encerrado') badgeClass = 'badge-info';
+                else if (processo.status === 'Aguardando Audiência') badgeClass = 'badge-warning';
+                
+                const varaForum = processo.vara && processo.forum ? `${processo.vara} - ${processo.forum}` : '-';
+                const parteContraria = processo.nomeParteContraria || '-';
+                const valorCausa = processo.valorCausa ? `R$ ${parseFloat(processo.valorCausa).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '-';
+                const naturezasTexto = processo.naturezas && Array.isArray(processo.naturezas) && processo.naturezas.length > 0 ? processo.naturezas.join(', ') : '-';
+                
+                return `
+                    <tr title="${naturezasTexto}">
+                        <td>${processo.numero}</td>
+                        <td>${nomeCliente}</td>
+                        <td>${processo.area}</td>
+                        <td style="font-size: var(--font-size-sm);">${varaForum}</td>
+                        <td style="font-size: var(--font-size-sm);">${parteContraria}</td>
+                        <td><span class="badge ${badgeClass}">${processo.status}</span></td>
+                        <td style="text-align: right; font-weight: var(--font-weight-medium);">${valorCausa}</td>
+                        <td style="text-align: center;"><button class="btn btn-danger" onclick="deletarProcesso(${processo.id})">Deletar</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function atualizarRelatorio() {
+            if (processos.length === 0) {
+                document.getElementById('statsContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <p>Adicione processos para visualizar o relatório</p>
+                    </div>
+                `;
+                document.getElementById('tabelaRelatorio').innerHTML = 
+                    '<tr class="empty-state"><td colspan="3">Nenhum dado disponível</td></tr>';
+                return;
+            }
+            
+            // Contar processos por área
+            const contagemAreas = {};
+            processos.forEach(p => {
+                contagemAreas[p.area] = (contagemAreas[p.area] || 0) + 1;
+            });
+            
+            const total = processos.length;
+            
+            // Cards de estatísticas
+            const statsHTML = Object.entries(contagemAreas)
+                .sort((a, b) => b[1] - a[1])
+                .map(([area, count]) => {
+                const percentual = ((count / total) * 100).toFixed(1);
+                return `
+                    <div class="stat-card">
+                        <div class="stat-label">${area}</div>
+                        <div class="stat-number">${count}</div>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-8);">${percentual}% do total</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('statsContainer').innerHTML = statsHTML;
+            
+            // Tabela de detalhamento
+            const tabelaHTML = Object.entries(contagemAreas)
+                .sort((a, b) => b[1] - a[1])
+                .map(([area, count]) => {
+                    const percentual = ((count / total) * 100).toFixed(1);
+                    return `
+                        <tr>
+                            <td><strong>${area}</strong></td>
+                            <td style="text-align: center; font-weight: var(--font-weight-semibold); color: var(--color-primary);">${count}</td>
+                            <td style="text-align: center;">${percentual}%</td>
+                        </tr>
+                    `;
+                }).join('');
+            
+            document.getElementById('tabelaRelatorio').innerHTML = tabelaHTML;
+        }
+        
+        function atualizarEstatisticas() {
+            const totalClientes = clientes.length;
+            const totalProcessos = processos.length;
+            const processosAndamento = processos.filter(p => p.status === 'Em Andamento').length;
+            const processosEncerrados = processos.filter(p => p.status === 'Encerrado').length;
+            
+            document.getElementById('totalClientes').textContent = totalClientes;
+            document.getElementById('totalProcessos').textContent = totalProcessos;
+            document.getElementById('processosAndamento').textContent = processosAndamento;
+            document.getElementById('processosEncerrados').textContent = processosEncerrados;
+        }
+        
+        function atualizarVisualizacoes() {
+            atualizarTabelaClientes();
+            atualizarSelectClientes();
+            atualizarTabelaProcessos();
+            atualizarRelatorio();
+            atualizarEstatisticas();
+        }
+        
+        function abrirAba(nomeAba) {
+            const abas = document.querySelectorAll('.tab-content');
+            const botoes = document.querySelectorAll('.tab-btn');
+            
+            abas.forEach(aba => aba.classList.remove('active'));
+            botoes.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(nomeAba).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function mostrarAlerta(elementoId, mensagem, classe) {
+            const elemento = document.getElementById(elementoId);
+            elemento.innerHTML = `<div class="alert ${classe}">${mensagem}</div>`;
+            setTimeout(() => {
+                elemento.innerHTML = '';
+            }, 4000);
+        }
+        
+        // EXPORTAÇÃO
+        function exportarCSV() {
+            if (clientes.length === 0) {
+                mostrarAlerta('alertaExportar', 'Não há clientes para exportar', 'alert-info');
+                return;
+            }
+            
+            let csv = 'Nome,CPF/CNPJ,Telefone,E-mail,Endereço\n';
+            clientes.forEach(cliente => {
+                csv += `"${cliente.nome}","${cliente.cpfCnpj}","${cliente.telefone}","${cliente.email}","${cliente.endereco}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `clientes_${new Date().toISOString().split('T')[0]}.csv`);
+            link.click();
+            
+            mostrarAlerta('alertaExportar', '✓ Clientes exportados com sucesso!', 'alert-success');
+        }
+        
+        function exportarProcessosCSV() {
+            if (processos.length === 0) {
+                mostrarAlerta('alertaExportar', 'Não há processos para exportar', 'alert-info');
+                return;
+            }
+            
+            let csv = 'Número,Cliente,Área,Fórum,Vara,Natureza da Ação,Instância,Status,Parte Contrária,CPF,Data Distribuição,Valor da Causa,Valor Condenação\n';
+            processos.forEach(processo => {
+                const cliente = clientes.find(c => c.id === processo.clienteId);
+                const nomeCliente = cliente ? cliente.nome : 'N/A';
+                const naturezasTexto = processo.naturezas && Array.isArray(processo.naturezas) ? processo.naturezas.join('; ') : 'N/A';
+                csv += `"${processo.numero}","${nomeCliente}","${processo.area}","${processo.forum}","${processo.vara}","${naturezasTexto}","${processo.instancia}","${processo.status}","${processo.nomeParteContraria}","${processo.cpfParteContraria}","${processo.dataDistribuicao}","${processo.valorCausa}","${processo.valorCondenacao}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `processos_${new Date().toISOString().split('T')[0]}.csv`);
+            link.click();
+            
+            mostrarAlerta('alertaExportar', '✓ Processos exportados com sucesso!', 'alert-success');
+        }
+        
+        function exportarJSON() {
+            const dados = { clientes, processos };
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `sistema-juridico-backup_${new Date().toISOString().split('T')[0]}.json`);
+            link.click();
+            
+            mostrarAlerta('alertaExportar', '✓ Dados exportados com sucesso!', 'alert-success');
+        }
+        
+        function importarJSON() {
+            document.getElementById('fileInput').click();
+        }
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const dados = JSON.parse(event.target.result);
+                    if (dados.clientes && dados.processos) {
+                        clientes = dados.clientes;
+                        processos = dados.processos;
+                        salvarDados();
+                        atualizarVisualizacoes();
+                        mostrarAlerta('alertaExportar', '✓ Dados importados com sucesso!', 'alert-success');
+                    } else {
+                        mostrarAlerta('alertaExportar', 'Formato de arquivo inválido', 'alert-info');
+                    }
+                } catch (error) {
+                    mostrarAlerta('alertaExportar', 'Erro ao importar arquivo', 'alert-info');
+                }
+            };
+            reader.readAsText(file);
+            document.getElementById('fileInput').value = '';
+        });
+        
+        function limparTudoConfirm() {
+            if (confirm('ATENÇÃO: Isso deletará TODOS os dados (clientes e processos)!\n\nTem certeza que deseja continuar?')) {
+                if (confirm('Tem CERTEZA? Esta ação é irreversível!')) {
+                    clientes = [];
+                    processos = [];
+                    salvarDados();
+                    atualizarVisualizacoes();
+                    mostrarAlerta('alertaExportar', '🗑️ Todos os dados foram deletados', 'alert-success');
+                }
+            }
+        }
+        
+        // Contador de caracteres para resumo
+        document.getElementById('resumoProcesso').addEventListener('input', function() {
+            document.getElementById('contadorCaracteres').textContent = this.value.length;
+        });
+        
+        // Gerar e copiar link da nuvem
+        function copiarLinkNuvem(event) {
+            event.preventDefault();
+            const linkAtual = window.location.href;
+            navigator.clipboard.writeText(linkAtual).then(() => {
+                const botao = event.currentTarget;
+                const textoOriginal = botao.innerHTML;
+                botao.innerHTML = '<span>✓</span><span>Link copiado!</span>';
+                botao.style.background = 'rgba(33, 128, 141, 0.7)';
+                setTimeout(() => {
+                    botao.innerHTML = textoOriginal;
+                    botao.style.background = 'var(--color-primary)';
+                }, 2000);
+            }).catch(err => {
+                alert('Erro ao copiar link: ' + err);
+            });
+        }
+
+        // Atualizar status da nuvem
+        function atualizarStatusNuvem() {
+            const statusElement = document.getElementById('statusNuvem');
+            if (navigator.onLine) {
+                statusElement.style.color = 'var(--color-primary)';
+                statusElement.querySelector('span:last-child').textContent = 'Online';
+            } else {
+                statusElement.style.color = 'var(--color-orange-500)';
+                statusElement.querySelector('span:last-child').textContent = 'Modo Offline';
+            }
+        }
+
+        window.addEventListener('online', atualizarStatusNuvem);
+        window.addEventListener('offline', atualizarStatusNuvem);
+
+        // Inicialização
+        (async () => {
+            await carregarDados();
+            atualizarStatusNuvem();
+        })();
+    </script>
+</body>
+</html>
